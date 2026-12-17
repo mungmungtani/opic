@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나만의 오픽(OPIc) IL → IM 전략 가이드</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard & Inter Fonts -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            en: ['Inter', '"Pretendard Variable"', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 2px 15px -3px rgba(15, 23, 42, 0.06), 0 4px 6px -4px rgba(15, 23, 42, 0.04)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 커스텀 스크롤바 및 기본 유틸리티 스타일 */
+    body {
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .script-blur {
+      filter: blur(6px);
+      user-select: none;
+      transition: filter 0.25s ease;
+    }
+    .script-blur:hover {
+      filter: blur(0px);
+    }
+    .speaking-pulse {
+      animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4); }
+      70% { box-shadow: 0 0 0 8px rgba(79, 70, 229, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+    }
+    /* 인쇄 최적화 */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .script-blur { filter: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased">
+
+  <!-- 상단 네비게이션 바 -->
+  <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold text-lg shadow-sm shrink-0">🎯</span>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">오픽(OPIc) IL → IM 전략 가이드</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">서베이 맞춤형 돌려막기 & 실전 스크립트</p>
+        </div>
+      </div>
+
+      <!-- 우측 컨트롤 영역: 음성 속도, 암기 모드, 다크 모드 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- TTS 속도 선택 -->
+        <div class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg p-1 text-xs font-medium">
+          <span class="px-2 text-slate-500 dark:text-slate-400">음성속도</span>
+          <button onclick="setSpeechRate(0.85)" data-rate="0.85" class="rate-btn px-2 py-1 rounded-md transition-colors hover:bg-white dark:hover:bg-slate-700">0.85x</button>
+          <button onclick="setSpeechRate(1.0)" data-rate="1.0" class="rate-btn px-2 py-1 rounded-md transition-colors bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm">1.0x</button>
+          <button onclick="setSpeechRate(1.15)" data-rate="1.15" class="rate-btn px-2 py-1 rounded-md transition-colors hover:bg-white dark:hover:bg-slate-700">1.15x</button>
+        </div>
+
+        <!-- 암기(블러) 모드 토글 -->
+        <button id="blurToggleBtn" onclick="toggleBlurMode()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors" title="영어 답변을 가려두고 마우스를 올려 확인하세요">
+          <span id="blurIcon">👁️</span>
+          <span class="hidden sm:inline" id="blurText">암기 모드</span>
+        </button>
+
+        <!-- 다크 모드 토글 -->
+        <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors" aria-label="테마 전환">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 모바일/태블릿 빠른 섹션 이동 바 -->
+    <nav class="lg:hidden border-t border-slate-100 dark:border-slate-800/80 overflow-x-auto">
+      <div class="flex items-center gap-1 px-4 py-2 text-xs font-medium whitespace-nowrap">
+        <a href="#section-overview" class="px-3 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300">개요</a>
+        <a href="#section-strategy" class="px-3 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300">1. 전략</a>
+        <a href="#section-scripts" class="px-3 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300">2. 만능 스크립트</a>
+        <a href="#section-qa" class="px-3 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300">3. 실전 기출</a>
+        <a href="#section-expressions" class="px-3 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300">4. 필러·표현</a>
+        <a href="#section-routine" class="px-3 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300">5. 2주 루틴</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 메인 컨테이너 (사이드바 + 콘텐츠) -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col lg:flex-row gap-8">
+
+    <!-- 좌측 고정 사이드바 (데스크톱) -->
+    <aside class="hidden lg:block w-60 shrink-0 no-print">
+      <div class="sticky top-24 space-y-6">
+        <nav class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-soft">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mb-2">목차</p>
+          <ul class="space-y-1 text-sm font-medium">
+            <li><a href="#section-overview" class="nav-link block px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">📌 프로필 & 서베이 세팅</a></li>
+            <li><a href="#section-strategy" class="nav-link block px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">1. 서베이 분석 & 전략</a></li>
+            <li><a href="#section-scripts" class="nav-link block px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">2. 그룹별 만능 스크립트</a></li>
+            <li><a href="#section-qa" class="nav-link block px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">3. 실전 기출 & 모범 답변</a></li>
+            <li><a href="#section-expressions" class="nav-link block px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">4. 필수 필러 & 감정 표현</a></li>
+            <li><a href="#section-routine" class="nav-link block px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">5. 2주 완성 공부 루틴</a></li>
+          </ul>
+        </nav>
+
+        <!-- 미니 2주 진도 카드 -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-soft">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">2주 루틴 달성률</span>
+            <span id="sidebarProgressText" class="text-xs font-bold text-indigo-600 dark:text-indigo-400">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="sidebarProgressBar" class="h-full bg-indigo-600 dark:bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-2">하루 1시간, 소리 내어 연습하기!</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 우측 메인 콘텐츠 -->
+    <main class="flex-1 min-w-0 space-y-12">
+
+      <!-- 섹션 0: 히어로 & 서베이 요약 -->
+      <section id="section-overview" class="scroll-mt-24">
+        <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold mb-4">
+              <span>🎯 OPIc 맞춤형 공략집</span>
+              <span class="w-1 h-1 rounded-full bg-indigo-200"></span>
+              <span>교차 검증 완료</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-6">나만의 오픽(OPIc) IL → IM 전략 가이드</h2>
+
+            <!-- 등급 현황 배지 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+              <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-indigo-200 font-medium">현재 등급</p>
+                  <p class="text-lg font-bold mt-0.5">IL <span class="text-xs font-normal text-indigo-200">(Intermediate Low)</span></p>
+                </div>
+                <span class="text-2xl">🌱</span>
+              </div>
+              <div class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-emerald-200 font-medium">목표 등급</p>
+                  <p class="text-lg font-bold mt-0.5 text-emerald-300">IM1 ~ IM2+ <span class="text-xs font-normal text-emerald-100">(Intermediate Mid)</span></p>
+                </div>
+                <span class="text-2xl">🚀</span>
+              </div>
+            </div>
+
+            <!-- 서베이 세팅 태그 -->
+            <div class="bg-slate-950/35 rounded-2xl p-4 border border-white/10">
+              <p class="text-xs font-semibold text-indigo-200 mb-3 uppercase tracking-wider">서베이 세팅 (Background Survey)</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 text-xs sm:text-sm">
+                <div class="flex items-start gap-2">
+                  <span class="text-indigo-300 font-semibold shrink-0">신분/거주:</span>
+                  <span class="text-slate-100">일 경험 없음 / 학생 아님(수강 후 5년 이상) / 홀로 거주</span>
+                </div>
+                <div class="flex items-start gap-2">
+                  <span class="text-indigo-300 font-semibold shrink-0">여가 활동:</span>
+                  <span class="text-slate-100">영화, 공연, 요리, 공원, 해변</span>
+                </div>
+                <div class="flex items-start gap-2">
+                  <span class="text-indigo-300 font-semibold shrink-0">취미/운동:</span>
+                  <span class="text-slate-100">음악 감상 / 조깅, 걷기, 운동 안 함</span>
+                </div>
+                <div class="flex items-start gap-2">
+                  <span class="text-indigo-300 font-semibold shrink-0">휴가/출장:</span>
+                  <span class="text-slate-100">집에서 보내는 휴가, 국내 여행</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 섹션 1: 서베이 분석 & 전략 -->
+      <section id="section-strategy" class="scroll-mt-24 space-y-6">
+        <div class="flex items-center gap-3">
+          <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 font-bold text-sm">1</span>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">서베이 분석 &amp; 전략</h2>
+        </div>
+
+        <!-- 주의 경고 카드 -->
+        <div class="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-2xl p-5 flex items-start gap-3.5">
+          <span class="text-xl shrink-0 mt-0.5">⚠️</span>
+          <div>
+            <h3 class="text-sm font-bold text-amber-900 dark:text-amber-300 mb-1">서베이 체크 포인트 (운동 항목 주의)</h3>
+            <p class="text-sm text-amber-800 dark:text-amber-200/90 leading-relaxed">
+              현재 <strong>조깅, 걷기, 운동을 전혀 하지 않음</strong>을 동시에 선택하셨습니다. 답변의 일관성을 유지하기 위해 실제 시험에서는 <strong>걷기 + 조깅</strong>만 하나의 루틴으로 묶어 대비하시는 것이 훨씬 유리합니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- 돌려막기 주제 묶음 테이블 -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+            <h3 class="font-bold text-base">돌려막기 가능한 주제 묶음</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">
+                  <th class="py-3 px-5 font-semibold w-44">그룹</th>
+                  <th class="py-3 px-5 font-semibold w-64">포함된 서베이 항목</th>
+                  <th class="py-3 px-5 font-semibold">만능 방어 전략</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors">
+                  <td class="py-4 px-5 align-top">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs">🌿 그룹 A (야외 힐링)</span>
+                  </td>
+                  <td class="py-4 px-5 align-top text-slate-700 dark:text-slate-300 font-medium">
+                    공원가기, 조깅, 걷기, 음악 감상, 해변가기, 국내 여행 <span class="text-xs text-emerald-600 dark:text-emerald-400 font-bold">(6개)</span>
+                  </td>
+                  <td class="py-4 px-5 align-top text-slate-600 dark:text-slate-300 italic leading-relaxed">
+                    "주말에 혼자 공원이나 해변에 가서, 이어폰으로 음악 들으며 걷거나 조깅해. 스트레스 풀리고 너무 좋아."
+                  </td>
+                </tr>
+                <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors">
+                  <td class="py-4 px-5 align-top">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-bold text-xs">🏠 그룹 B (집에서 휴식)</span>
+                  </td>
+                  <td class="py-4 px-5 align-top text-slate-700 dark:text-slate-300 font-medium">
+                    홀로 거주, 요리하기, 영화보기, 집에서 휴가 <span class="text-xs text-indigo-600 dark:text-indigo-400 font-bold">(4개)</span>
+                  </td>
+                  <td class="py-4 px-5 align-top text-slate-600 dark:text-slate-300 italic leading-relaxed">
+                    "집에서 혼자 간단히 요리해 먹고, 넷플릭스로 영화 보면서 쉬어. 밖에서 사람 만나는 것보다 훨씬 편해."
+                  </td>
+                </tr>
+                <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors">
+                  <td class="py-4 px-5 align-top">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 font-bold text-xs">🎭 그룹 C (단독 대비)</span>
+                  </td>
+                  <td class="py-4 px-5 align-top text-slate-700 dark:text-slate-300 font-medium">
+                    공연보기, 과거/현재 비교 <span class="text-xs text-rose-600 dark:text-rose-400 font-bold">(2개)</span>
+                  </td>
+                  <td class="py-4 px-5 align-top text-slate-600 dark:text-slate-300 leading-relaxed">
+                    콘서트·뮤지컬 기억에 남는 경험 1개와, 5년 전(학생 시절)과 지금의 라이프스타일 비교 문장 준비
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- IL 탈출 핵심 전략 3가지 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- 전략 1 -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">핵심 전략 01</div>
+              <h3 class="font-bold text-base mb-2">감정 + 이유 덧붙이기</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                단문 나열에서 벗어나 문장마다 <code class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-semibold text-xs">because</code>와 <code class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-semibold text-xs">feel</code>을 붙여 답변 길이를 늘리세요.
+              </p>
+            </div>
+            <div class="space-y-2 text-xs bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 font-en">
+              <p class="text-slate-500 dark:text-slate-400"><span class="font-bold text-slate-600 dark:text-slate-300">IL:</span> I like going to the park. I walk there.</p>
+              <p class="text-slate-800 dark:text-slate-100"><span class="font-bold text-emerald-600 dark:text-emerald-400">IM:</span> I love going to the park <strong class="text-indigo-600 dark:text-indigo-400">because</strong> it relieves stress. I <strong class="text-indigo-600 dark:text-indigo-400">feel so refreshed.</strong></p>
+            </div>
+          </div>
+
+          <!-- 전략 2 -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">핵심 전략 02</div>
+              <h3 class="font-bold text-base mb-2">과거 시제 구분에 집중</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                "처음 경험", "기억에 남는 일"에서는 의식적으로 과거 동사(<code class="text-xs font-semibold text-rose-600 dark:text-rose-400">went, watched, ate, was, felt</code>)를 계속 뱉어주세요.
+              </p>
+            </div>
+            <div class="text-xs bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3">
+              <span class="font-bold text-indigo-600 dark:text-indigo-400 block mb-1">만능 첫 문장</span>
+              <p class="font-en italic text-slate-800 dark:text-slate-100">"Let me tell you about one unforgettable memory..."</p>
+              <p class="text-slate-500 dark:text-slate-400 mt-1">→ 시작과 동시에 과거 시제 모드로 자연스럽게 전환!</p>
+            </div>
+          </div>
+
+          <!-- 전략 3 -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">핵심 전략 03</div>
+              <h3 class="font-bold text-base mb-2">롤플레이(11~13번) 방어</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                배점이 큰 세트입니다. 서베이 기반으로 자주 나오는 상황극 패턴만 익혀두세요.
+              </p>
+            </div>
+            <ul class="space-y-1.5 text-xs bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 text-slate-700 dark:text-slate-200">
+              <li><strong class="text-indigo-600 dark:text-indigo-400">11번:</strong> 질문 3~4개 하기 (장소, 시간, 가격)</li>
+              <li><strong class="text-indigo-600 dark:text-indigo-400">12번:</strong> 예약 취소, 티켓 날짜 변경, 사과하기</li>
+              <li><strong class="text-indigo-600 dark:text-indigo-400">13번:</strong> 비슷한 문제를 겪었던 과거 경험</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 섹션 2: 그룹별 만능 스크립트 -->
+      <section id="section-scripts" class="scroll-mt-24 space-y-6">
+        <div class="flex items-center gap-3">
+          <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 font-bold text-sm">2</span>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">그룹별 만능 스크립트</h2>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6">
+          <!-- 그룹 A 만능 스크립트 -->
+          <article class="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 shadow-soft overflow-hidden">
+            <div class="bg-emerald-50/70 dark:bg-emerald-950/30 px-5 py-4 border-b border-emerald-100 dark:border-emerald-900/50 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Master Script A</span>
+                <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white mt-0.5">🌿 그룹 A 만능 스크립트 <span class="text-xs font-medium text-slate-500 dark:text-slate-400">(공원 / 걷기 / 조깅 / 음악 / 해변 / 국내 여행)</span></h3>
+              </div>
+              <div class="flex items-center gap-2 no-print">
+                <button onclick="speakText(this, 'master-a')" class="tts-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
+                  <span>🔊</span> <span>듣기</span>
+                </button>
+                <button onclick="copyScript('master-a')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-medium transition-colors">
+                  <span>📋</span> <span>복사</span>
+                </button>
+              </div>
+            </div>
+            <div class="p-5 sm:p-6 space-y-4">
+              <blockquote id="master-a" class="script-text font-en text-[15px] sm:text-base leading-relaxed text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/50 p-4 sm:p-5 rounded-xl border-l-4 border-emerald-500">
+                "Well, whenever I have free time, I love going to the park near my house. You know, it's really peaceful and quiet there. Usually, I put on my earphones, listen to my favorite pop music, and go for a walk or light jogging for about an hour. Actually, doing this helps me clear my mind and relieve stress from daily life. When I feel the fresh breeze and look at the trees, I feel so refreshed and relaxed. Sometimes, on weekends, I even take a short domestic trip to the beach just to walk around and enjoy the same peaceful vibe."
+              </blockquote>
+              <div class="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300 bg-emerald-50/40 dark:bg-emerald-950/20 p-3.5 rounded-xl">
+                <span class="font-bold text-emerald-700 dark:text-emerald-400 shrink-0">💡 해석 팁:</span>
+                <p class="leading-relaxed">자유 시간이 있을 때마다 집 근처 공원에 가서, 이어폰으로 팝송을 들으며 걷거나 가볍게 조깅을 합니다. 머리를 비우고 스트레스를 푸는 데 최고이며, 주말에는 같은 기분을 느끼려고 해변으로 국내 여행을 가기도 한다는 만능 뼈대입니다.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- 그룹 B 만능 스크립트 -->
+          <article class="bg-white dark:bg-slate-900 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 shadow-soft overflow-hidden">
+            <div class="bg-indigo-50/70 dark:bg-indigo-950/30 px-5 py-4 border-b border-indigo-100 dark:border-indigo-900/50 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider">Master Script B</span>
+                <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white mt-0.5">🏠 그룹 B 만능 스크립트 <span class="text-xs font-medium text-slate-500 dark:text-slate-400">(홀로 거주 / 요리 / 영화보기 / 집에서 보내는 휴가)</span></h3>
+              </div>
+              <div class="flex items-center gap-2 no-print">
+                <button onclick="speakText(this, 'master-b')" class="tts-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
+                  <span>🔊</span> <span>듣기</span>
+                </button>
+                <button onclick="copyScript('master-b')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-medium transition-colors">
+                  <span>📋</span> <span>복사</span>
+                </button>
+              </div>
+            </div>
+            <div class="p-5 sm:p-6 space-y-4">
+              <blockquote id="master-b" class="script-text font-en text-[15px] sm:text-base leading-relaxed text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/50 p-4 sm:p-5 rounded-xl border-l-4 border-indigo-500">
+                "To be honest, I'm a bit of a homebody. Since I live alone in my apartment, I really enjoy spending quiet time at home, especially during vacations. Usually, I cook something simple and delicious for myself, like pasta or fried rice. After dinner, I turn off the lights, lie down on my comfortable sofa, and watch a movie on Netflix. I mean, going out and meeting crowded people is sometimes tiring, so just staying home and recharging my batteries makes me feel super happy and cozy."
+              </blockquote>
+              <div class="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300 bg-indigo-50/40 dark:bg-indigo-950/20 p-3.5 rounded-xl">
+                <span class="font-bold text-indigo-700 dark:text-indigo-400 shrink-0">💡 해석 팁:</span>
+                <p class="leading-relaxed">솔직히 집순이/집돌이 성향입니다. 혼자 살아서 집에서 조용히 쉬는 게 좋고, 파스타나 볶음밥 같은 간단한 요리를 해 먹은 뒤 소파에 누워 넷플릭스로 영화를 봅니다. 밖에서 에너지를 쓰기보다 집에서 충전하는 게 가장 행복하다는 뼈대입니다.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 섹션 3: 실전 기출 질문 & IM 모범 답변 -->
+      <section id="section-qa" class="scroll-mt-24 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 font-bold text-sm">3</span>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">실전 기출 질문 &amp; IM 모범 답변</h2>
+          </div>
+
+          <!-- 카테고리 필터 버튼 -->
+          <div class="flex flex-wrap items-center gap-1.5 no-print" id="qaFilters">
+            <button onclick="filterQA('all')" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-colors">전체 (14)</button>
+            <button onclick="filterQA('intro')" data-filter="intro" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">자기소개</button>
+            <button onclick="filterQA('group-a')" data-filter="group-a" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">🌿 그룹 A</button>
+            <button onclick="filterQA('group-b')" data-filter="group-b" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">🏠 그룹 B</button>
+            <button onclick="filterQA('unexpected')" data-filter="unexpected" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">⚡ 돌발</button>
+            <button onclick="filterQA('roleplay')" data-filter="roleplay" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">🎭 롤플레이</button>
+          </div>
+        </div>
+
+        <!-- 기출 질문 카드 리스트 (JS로 렌더링하여 일관된 인터랙션 제공) -->
+        <div id="qaContainer" class="space-y-4"></div>
+      </section>
+
+      <!-- 섹션 4: 필수 필러 & 감정 표현 -->
+      <section id="section-expressions" class="scroll-mt-24 space-y-6">
+        <div class="flex items-center gap-3">
+          <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 font-bold text-sm">4</span>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">필수 필러 &amp; 감정 표현</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- 자연스러운 필러 -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-soft">
+            <h3 class="font-bold text-base mb-1">💬 자연스러운 필러 (Fillers)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">문장 사이에 섞어 쓰면 외운 티가 나지 않고 훨씬 원어민처럼 들립니다.</p>
+            <ul class="space-y-3">
+              <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-start justify-between gap-2">
+                <div>
+                  <p class="font-en font-bold text-sm text-indigo-600 dark:text-indigo-400">"You know, ..."</p>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">있잖아요, 그 있잖아 (가장 만능인 추임새)</p>
+                </div>
+                <button onclick="speakPlain(this, 'You know')" class="text-xs px-2 py-1 rounded-md bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 no-print" title="발음 듣기">🔊</button>
+              </li>
+              <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-start justify-between gap-2">
+                <div>
+                  <p class="font-en font-bold text-sm text-indigo-600 dark:text-indigo-400">"Actually, to be honest, ..."</p>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">사실은, 솔직히 말해서 (문장 시작할 때)</p>
+                </div>
+                <button onclick="speakPlain(this, 'Actually, to be honest')" class="text-xs px-2 py-1 rounded-md bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 no-print" title="발음 듣기">🔊</button>
+              </li>
+              <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-start justify-between gap-2">
+                <div>
+                  <p class="font-en font-bold text-sm text-indigo-600 dark:text-indigo-400">"Let me see... / Well..."</p>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">음... 어디 보자 (질문 직후 생각할 시간 벌기)</p>
+                </div>
+                <button onclick="speakPlain(this, 'Let me see. Well.')" class="text-xs px-2 py-1 rounded-md bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 no-print" title="발음 듣기">🔊</button>
+              </li>
+              <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-start justify-between gap-2">
+                <div>
+                  <p class="font-en font-bold text-sm text-indigo-600 dark:text-indigo-400">"I mean, ..."</p>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">제 말은요, 다시 말해서 (부연 설명할 때)</p>
+                </div>
+                <button onclick="speakPlain(this, 'I mean')" class="text-xs px-2 py-1 rounded-md bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 no-print" title="발음 듣기">🔊</button>
+              </li>
+            </ul>
+          </div>
+
+          <!-- 감정 & 이유 만능 표현 -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-soft">
+            <h3 class="font-bold text-base mb-1">✨ 감정 &amp; 이유 만능 표현 (IM 등급 핵심)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">모든 답변의 마지막 1~2문장을 이 표현들로 마무리하세요.</p>
+            <ul class="space-y-3">
+              <li class="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 flex items-start justify-between gap-2">
+                <div>
+                  <p class="font-en font-bold text-sm text-emerald-700 dark:text-emerald-400">It helps me relieve stress.</p>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">스트레스를 푸는 데 도움이 돼요. (공원/영화/음악/요리 모두 가능)</p>
+                </div>
+                <button onclick="speakPlain(this, 'It helps me relieve stress.')" class="text-xs px-2 py-1 rounded-md bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 no-print" title="발음 듣기">🔊</button>
+              </li>
+              <li class="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 flex items-start justify-between gap-2">
+                <div>
+                  <p class="font-en font-bold text-sm text-emerald-700 dark:text-emerald-400">I feel so refreshed and relaxed.</p>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">기분이 너무 상쾌하고 편안해져요.</p>
+                </div>
+                <button onclick="speakPlain(this, 'I feel so refreshed and relaxed.')" class="text-xs px-2 py-1 rounded-md bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 no-print" title="발음 듣기">🔊</button>
+              </li>
+              <li class="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 flex items-start justify-between gap-2">
+                <div>
+                  <p class="font-en font-bold text-sm text-emerald-700 dark:text-emerald-400">It's the best way to recharge my batteries.</p>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">에너지를 재충전하는 최고의 방법이에요.</p>
+                </div>
+                <button onclick="speakPlain(this, 'It is the best way to recharge my batteries.')" class="text-xs px-2 py-1 rounded-md bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 no-print" title="발음 듣기">🔊</button>
+              </li>
+              <li class="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 flex items-start justify-between gap-2">
+                <div>
+                  <p class="font-en font-bold text-sm text-emerald-700 dark:text-emerald-400">It was an unforgettable memory.</p>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">잊지 못할 추억이었어요. (과거 경험 질문 마무리용)</p>
+                </div>
+                <button onclick="speakPlain(this, 'It was an unforgettable memory.')" class="text-xs px-2 py-1 rounded-md bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 no-print" title="발음 듣기">🔊</button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 섹션 5: 2주 완성 공부 루틴 -->
+      <section id="section-routine" class="scroll-mt-24 space-y-6 pb-12">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 font-bold text-sm">5</span>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">2주 완성 공부 루틴 <span class="text-sm font-medium text-slate-500 dark:text-slate-400">(하루 1시간)</span></h2>
+          </div>
+          <button onclick="resetChecklist()" class="text-xs font-medium text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition-colors no-print">
+            체크 초기화
+          </button>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-soft space-y-5">
+          <!-- 상단 진도 바 -->
+          <div>
+            <div class="flex items-center justify-between text-sm font-semibold mb-2">
+              <span class="text-slate-700 dark:text-slate-200">학습 진도율</span>
+              <span id="mainProgressText" class="text-indigo-600 dark:text-indigo-400">0 / 6 완료 (0%)</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="mainProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- 체크리스트 항목 -->
+          <div id="checklistContainer" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 토스트 알림 (alert() 대체용) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+    알림 메시지
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. 데이터 정의 (원문 마크다운 100% 반영)
+       ========================================================================= */
+    const QA_DATA = [
+      {
+        id: 'qa-intro',
+        category: 'intro',
+        badge: '1번 고정 · 자기소개 (채점 X, 워밍업)',
+        badgeColor: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+        title: '자기소개',
+        qEn: "Let's start the interview now. Tell me a little bit about yourself.",
+        qKo: '본인에 대해 간단히 소개해 주세요.',
+        aEn: "Hi Eva! Nice to meet you. My name is [이름]. I live alone in an apartment, and I enjoy a peaceful life. In my free time, I love walking in the park while listening to music, or watching movies at home after cooking something simple. Let's have a great chat today!"
+      },
+      // 그룹 A 기출
+      {
+        id: 'qa-a1',
+        category: 'group-a',
+        badge: '🌿 그룹 A · 묘사 질문',
+        badgeColor: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+        title: '가장 좋아하는 공원 묘사',
+        qEn: 'Tell me about your favorite park. What does it look like and what do you usually do there?',
+        qKo: '가장 좋아하는 공원에 대해 말해줘. 어떻게 생겼고 주로 뭘 해?',
+        aEn: "My favorite park is near my house. It's really big, clean, and has lots of green trees and a nice walking trail. There are also some benches where people can rest. Usually, I go there in the evening, put on my earphones, and walk around for an hour. It makes me feel so relaxed."
+      },
+      {
+        id: 'qa-a2',
+        category: 'group-a',
+        badge: '🌿 그룹 A · 루틴 질문',
+        badgeColor: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+        title: '조깅 & 걷기 루틴',
+        qEn: 'You indicated that you enjoy jogging and walking. Where do you go and how often do you do it?',
+        qKo: '조깅과 걷기를 즐긴다고 했는데, 어디로 가고 얼마나 자주 해?',
+        aEn: "I usually walk or jog about three to four times a week at the neighborhood park. I don't push myself too hard, I just do light jogging for about 30 minutes and then walk slowly to cool down. Doing this helps me stay healthy and relieve stress."
+      },
+      {
+        id: 'qa-a3',
+        category: 'group-a',
+        badge: '🌿 그룹 A · 과거 경험 (시제 주의!)',
+        badgeColor: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+        title: '기억에 남는 국내 여행 / 해변',
+        qEn: 'Tell me about a memorable domestic trip or a time you went to the beach. What happened?',
+        qKo: '기억에 남는 국내 여행이나 해변에 갔던 경험을 말해줘. 무슨 일이 있었어?',
+        aEn: "Let me tell you about one unforgettable memory. Last summer, I went to Busan alone to see the beach. When I arrived, it suddenly started raining heavily! I didn't have an umbrella, so I got totally wet. Instead of feeling bad, I ran into a cozy cafe, drank hot coffee, and watched the ocean. It was actually really romantic and memorable."
+      },
+      {
+        id: 'qa-a4',
+        category: 'group-a',
+        badge: '🌿 그룹 A · 과거 vs 현재 비교',
+        badgeColor: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+        title: '음악 취향의 변화',
+        qEn: 'How has the music you listen to changed compared to when you were younger?',
+        qKo: '어렸을 때와 비교해서 요즘 듣는 음악이 어떻게 달라졌어?',
+        aEn: "When I was younger, I used to love loud and upbeat K-pop dance songs. However, nowadays, I prefer calm and peaceful music like acoustic pop or ballads. I think it's because I want to relax my mind after a long day. Also, instead of downloading MP3 files, I just use streaming apps like YouTube Music."
+      },
+      // 그룹 B 기출
+      {
+        id: 'qa-b1',
+        category: 'group-b',
+        badge: '🏠 그룹 B · 거주지 묘사 (초반 단골)',
+        badgeColor: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300',
+        title: '살고 있는 집 묘사',
+        qEn: 'Describe the home you live in. What are the different rooms like, and which room is your favorite?',
+        qKo: '살고 있는 집을 묘사해줘. 방들은 어떻고 어떤 방을 가장 좋아해?',
+        aEn: "I live alone in a small, cozy apartment. It has a living room, a kitchen, a bedroom, and a bathroom. My favorite space is definitely the living room because it has a super comfortable sofa and a big TV. I spend most of my time there watching Netflix and relaxing."
+      },
+      {
+        id: 'qa-b2',
+        category: 'group-b',
+        badge: '🏠 그룹 B · 루틴 질문',
+        badgeColor: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300',
+        title: '집에서 보내는 휴가 일과',
+        qEn: 'What do you usually do when you spend your vacation at home? Tell me about your typical day.',
+        qKo: '집에서 휴가를 보낼 때 주로 뭘 해? 평범한 하루 일과를 말해줘.',
+        aEn: "When I take a vacation at home, I don't set an alarm! I wake up late, drink iced coffee, and cook a simple brunch like pasta or toast. In the afternoon, I watch a couple of movies on my sofa. It's the best way for me to recharge my batteries without spending much money."
+      },
+      {
+        id: 'qa-b3',
+        category: 'group-b',
+        badge: '🏠 그룹 B · 영화 경험',
+        badgeColor: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300',
+        title: '가장 최근에 본 영화',
+        qEn: 'Tell me about the last movie you watched. What was it about and how did you feel about it?',
+        qKo: '가장 최근에 본 영화에 대해 말해줘. 무슨 내용이고 어땠어?',
+        aEn: "Last weekend, I watched a comedy movie on Netflix at home. It was about a funny family going on a chaotic road trip. I laughed so hard the whole time! Watching a light and funny movie really helped me forget about my worries and feel happy."
+      },
+      {
+        id: 'qa-b4',
+        category: 'group-b',
+        badge: '🏠 그룹 B · 해프닝 (과거 시제!)',
+        badgeColor: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300',
+        title: '새로운 요리 도전 해프닝',
+        qEn: 'Tell me about a time when you tried to cook something new. Did it turn out well?',
+        qKo: '새로운 요리에 도전했던 경험을 말해줘. 잘 됐어?',
+        aEn: "Actually, I tried to make kimchi fried rice following a YouTube recipe last month. Everything looked great until I accidentally put in way too much salt! It was way too salty to eat. So I laughed, threw it away, and ended up ordering chicken instead."
+      },
+      // 돌발 질문
+      {
+        id: 'qa-u1',
+        category: 'unexpected',
+        badge: '⚡ 돌발 1 · 날씨',
+        badgeColor: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+        title: '한국의 날씨와 좋아하는 계절',
+        qEn: 'Tell me about the weather in your country. What is your favorite season and why?',
+        qKo: '한국의 날씨와 가장 좋아하는 계절 및 이유',
+        aEn: "Korea has four distinct seasons. My favorite season is autumn because the weather is cool and the sky is really clear. It's the best season to go to the park, walk around, and look at the colorful leaves without sweating."
+      },
+      {
+        id: 'qa-u2',
+        category: 'unexpected',
+        badge: '⚡ 돌발 2 · 집안일 / 가전',
+        badgeColor: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+        title: '가장 좋아하는 가구 / 가전제품',
+        qEn: 'Tell me about your favorite piece of furniture or appliance at home.',
+        qKo: '집에서 가장 좋아하는 가구나 가전제품 묘사',
+        aEn: "My favorite piece of furniture is my sofa. It's soft, cozy, and big enough to lie down on. Whenever I'm tired, I lie on it and watch movies on Netflix. It's where I feel the most comfortable at home."
+      },
+      // 롤플레이
+      {
+        id: 'qa-r1',
+        category: 'roleplay',
+        badge: '🎭 롤플레이 · 11번 질문하기',
+        badgeColor: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
+        title: '영화관 / 공연장에 질문 3~4개 하기',
+        qEn: "I'd like you to call the movie theater (or concert hall) and ask three or four questions about the show you want to see.",
+        qKo: '영화관/공연장에 전화해서 질문 3~4개 하기',
+        aEn: "Hi, I'm calling to ask about the concert this Saturday. What time does it start? Also, how much are the tickets, and are there any seats left near the front? Lastly, do you offer any discounts? Thanks!"
+      },
+      {
+        id: 'qa-r2',
+        category: 'roleplay',
+        badge: '🎭 롤플레이 · 12번 문제 해결',
+        badgeColor: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
+        title: '약속 취소 사과 및 대안 제시',
+        qEn: "You bought tickets for a concert, but something came up and you can't go. Call your friend to explain the situation and offer alternatives.",
+        qKo: '급한 일이 생겨 못 가게 됨. 사과하고 대안 제시하기',
+        aEn: "Hey [친구 이름], I'm so sorry, but something urgent came up, so I can't go to the concert with you this weekend. How about we reschedule for next weekend instead? Or if you want, you can go with another friend. Let me know!"
+      },
+      {
+        id: 'qa-r3',
+        category: 'roleplay',
+        badge: '🎭 롤플레이 · 13번 유사 경험',
+        badgeColor: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
+        title: '비슷한 취소 경험 말하기',
+        qEn: 'Have you ever had a similar problem where you had to cancel plans or tickets? Tell me what happened.',
+        qKo: '비슷하게 약속이나 티켓을 취소했던 과거 경험',
+        aEn: "Yes, actually I had a similar experience last year. I booked movie tickets with my friend, but I caught a bad cold the day before. I called her immediately and apologized. Luckily, she understood and we met the next week instead."
+      }
+    ];
+
+    const ROUTINE_DATA = [
+      { id: 'day-1-2', label: '[1~2일차] 그룹 A 만능 스크립트 입에 붙이기', desc: '공원, 걷기, 조깅, 음악, 해변, 국내 여행 스크립트를 보지 않고 1분 이상 말해보기' },
+      { id: 'day-3-4', label: '[3~4일차] 그룹 B 만능 스크립트 입에 붙이기', desc: '홀로 거주, 요리, 영화, 집에서 보내는 휴가 스크립트 암기 및 응용 연습' },
+      { id: 'day-5-7', label: '[5~7일차] 과거 시제(해프닝) 3개 완성하기', desc: '부산 여행 비 온 썰, 김치볶음밥 소금 실수, 아파서 영화 취소한 경험 등 과거 동사 체크' },
+      { id: 'day-8-10', label: '[8~10일차] 롤플레이 11~13번 집중 연습', desc: '영화관/공연장 질문 3~4개 하기, 급한 일로 약속 취소 및 대안 제시 패턴 소리 내어 연습' },
+      { id: 'day-11-12', label: '[11~12일차] 돌발 주제(날씨, 가구) 방어 연습', desc: '단골 돌발 질문의 모범 답변을 3번씩 소리 내어 읽고 내 표현으로 바꾸기' },
+      { id: 'day-13-14', label: '[13~14일차] 스마트폰 녹음 & 실전 모의고사', desc: '문제당 1분~1분 30초 분량 유지, 필러 사용 여부, 과거형 시제 실수 확인하기' }
+    ];
+
+    /* =========================================================================
+       2. 전역 상태 관리
+       ========================================================================= */
+    let currentFilter = 'all';
+    let isBlurMode = false;
+    let speechRate = 1.0;
+    let activeSpeakBtn = null;
+    let toastTimer = null;
+
+    /* =========================================================================
+       3. UI 렌더링 함수
+       ========================================================================= */
+    function renderQA() {
+      const container = document.getElementById('qaContainer');
+      const filtered = currentFilter === 'all'
+        ? QA_DATA
+        : QA_DATA.filter(item => item.category === currentFilter);
+
+      container.innerHTML = filtered.map(item => `
+        <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft overflow-hidden transition-all">
+          <div class="px-5 py-3.5 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${item.badgeColor}">${item.badge}</span>
+              <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">${item.title}</h3>
+            </div>
+            <div class="flex items-center gap-1.5 no-print">
+              <button onclick="speakText(this, '${item.id}-ans')" class="tts-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-xs font-semibold transition-colors">
+                <span>🔊</span> <span>답변 듣기</span>
+              </button>
+              <button onclick="copyScript('${item.id}-ans')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-medium transition-colors" title="영어 답변 복사">
+                📋
+              </button>
+            </div>
+          </div>
+          <div class="p-5 space-y-3.5">
+            <!-- 질문 영역 -->
+            <div class="flex items-start gap-2.5">
+              <span class="flex items-center justify-center w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs shrink-0 mt-0.5">Q</span>
+              <div>
+                <p class="font-en text-sm font-semibold text-slate-800 dark:text-slate-100 italic">"${item.qEn}"</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${item.qKo}</p>
+              </div>
+            </div>
+            <!-- 답변 영역 -->
+            <div class="flex items-start gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+              <span class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white font-bold text-xs shrink-0 mt-0.5">A</span>
+              <p id="${item.id}-ans" class="script-text ${isBlurMode ? 'script-blur' : ''} font-en text-[14.5px] sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">
+                "${item.aEn}"
+              </p>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function filterQA(category) {
+      currentFilter = category;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === category) {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-colors';
+        } else {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors';
+        }
+      });
+      renderQA();
+    }
+
+    /* =========================================================================
+       4. 2주 체크리스트 (LocalStorage 연동)
+       ========================================================================= */
+    function loadChecklistState() {
+      try {
+        const saved = localStorage.getItem('opic_routine_checks');
+        return saved ? JSON.parse(saved) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveChecklistState(state) {
+      try {
+        localStorage.setItem('opic_routine_checks', JSON.stringify(state));
+      } catch (e) {
+        // 스토리지 접근 불가 환경 예외 처리
+      }
+    }
+
+    function renderChecklist() {
+      const state = loadChecklistState();
+      const container = document.getElementById('checklistContainer');
+
+      container.innerHTML = ROUTINE_DATA.map(item => {
+        const checked = Boolean(state[item.id]);
+        return `
+          <label class="flex items-start gap-3.5 p-3.5 rounded-xl border transition-all cursor-pointer ${
+            checked
+              ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/60'
+              : 'bg-slate-50/60 dark:bg-slate-800/40 border-slate-200/70 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700'
+          }">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleRoutine('${item.id}', this.checked)"
+              class="mt-1 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0 cursor-pointer" />
+            <div class="text-sm">
+              <p class="font-bold ${checked ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">${item.label}</p>
+              <p class="text-xs mt-0.5 ${checked ? 'text-slate-400 dark:text-slate-500' : 'text-slate-600 dark:text-slate-300'}">${item.desc}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      updateProgress(state);
+    }
+
+    function toggleRoutine(id, isChecked) {
+      const state = loadChecklistState();
+      state[id] = isChecked;
+      saveChecklistState(state);
+      renderChecklist();
+      if (isChecked) showToast('학습 항목을 완료했습니다! 🎉');
+    }
+
+    function resetChecklist() {
+      saveChecklistState({});
+      renderChecklist();
+      showToast('체크리스트가 초기화되었습니다.');
+    }
+
+    function updateProgress(state) {
+      const total = ROUTINE_DATA.length;
+      const done = ROUTINE_DATA.filter(item => state[item.id]).length;
+      const pct = Math.round((done / total) * 100);
+
+      document.getElementById('mainProgressText').textContent = `${done} / ${total} 완료 (${pct}%)`;
+      document.getElementById('mainProgressBar').style.width = `${pct}%`;
+      document.getElementById('sidebarProgressText').textContent = `${pct}%`;
+      document.getElementById('sidebarProgressBar').style.width = `${pct}%`;
+    }
+
+    /* =========================================================================
+       5. 음성 듣기 (Web Speech API - TTS)
+       ========================================================================= */
+    function setSpeechRate(rate) {
+      speechRate = rate;
+      document.querySelectorAll('.rate-btn').forEach(btn => {
+        if (parseFloat(btn.dataset.rate) === rate) {
+          btn.className = 'rate-btn px-2 py-1 rounded-md transition-colors bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm';
+        } else {
+          btn.className = 'rate-btn px-2 py-1 rounded-md transition-colors hover:bg-white dark:hover:bg-slate-700';
+        }
+      });
+      showToast(`음성 속도를 ${rate}x로 변경했습니다.`);
+    }
+
+    function stopSpeaking() {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
+      if (activeSpeakBtn) {
+        activeSpeakBtn.classList.remove('speaking-pulse');
+        activeSpeakBtn = null;
+      }
+    }
+
+    function speakRawText(btn, rawText) {
+      if (!('speechSynthesis' in window)) {
+        showToast('현재 브라우저에서는 음성 듣기(TTS)를 지원하지 않습니다.');
+        return;
+      }
+
+      // 이미 재생 중인 같은 버튼을 누르면 정지
+      if (activeSpeakBtn === btn) {
+        stopSpeaking();
+        return;
+      }
+
+      stopSpeaking();
+
+      try {
+        // 괄호 안 한글 플레이스홀더([이름], [친구 이름])는 자연스러운 영어 예시로 치환
+        const cleaned = rawText
+          .replace(/\[이름\]/g, 'Minsoo')
+          .replace(/\[친구 이름\]/g, 'Sarah')
+          .replace(/^"|"$/g, '')
+          .trim();
+
+        const utterance = new SpeechSynthesisUtterance(cleaned);
+        utterance.lang = 'en-US';
+        utterance.rate = speechRate;
+
+        // 가능한 경우 자연스러운 영어 음성 선택
+        const voices = window.speechSynthesis.getVoices();
+        const enVoice = voices.find(v => v.lang === 'en-US' && v.name.includes('Google')) ||
+                        voices.find(v => v.lang === 'en-US');
+        if (enVoice) utterance.voice = enVoice;
+
+        activeSpeakBtn = btn;
+        btn.classList.add('speaking-pulse');
+
+        utterance.onend = () => {
+          btn.classList.remove('speaking-pulse');
+          if (activeSpeakBtn === btn) activeSpeakBtn = null;
+        };
+        utterance.onerror = () => {
+          btn.classList.remove('speaking-pulse');
+          if (activeSpeakBtn === btn) activeSpeakBtn = null;
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        showToast('음성 재생 중 오류가 발생했습니다.');
+      }
+    }
+
+    function speakText(btn, elementId) {
+      const el = document.getElementById(elementId);
+      if (el) speakRawText(btn, el.textContent);
+    }
+
+    function speakPlain(btn, text) {
+      speakRawText(btn, text);
+    }
+
+    /* =========================================================================
+       6. 유틸리티 (복사, 암기 블러 모드, 다크 모드, 토스트)
+       ========================================================================= */
+    async function copyScript(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = el.textContent.trim().replace(/^"|"$/g, '');
+
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('스크립트가 클립보드에 복사되었습니다 📋');
+      } catch (e) {
+        // 폴백 복사
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast('스크립트가 복사되었습니다 📋');
+      }
+    }
+
+    function toggleBlurMode() {
+      isBlurMode = !isBlurMode;
+      const btn = document.getElementById('blurToggleBtn');
+      const icon = document.getElementById('blurIcon');
+      const text = document.getElementById('blurText');
+
+      document.querySelectorAll('.script-text').forEach(el => {
+        el.classList.toggle('script-blur', isBlurMode);
+      });
+
+      if (isBlurMode) {
+        btn.classList.add('ring-2', 'ring-indigo-500', 'border-indigo-500');
+        icon.textContent = '🙈';
+        text.textContent = '암기 중';
+        showToast('암기 모드 ON: 영어 답변 위에 마우스를 올리면 보입니다.');
+      } else {
+        btn.classList.remove('ring-2', 'ring-indigo-500', 'border-indigo-500');
+        icon.textContent = '👁️';
+        text.textContent = '암기 모드';
+        showToast('암기 모드 OFF');
+      }
+    }
+
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem('opic_theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+          document.getElementById('themeIcon').textContent = '☀️';
+        }
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      try {
+        localStorage.setItem('opic_theme', isDark ? 'dark' : 'light');
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    // 페이지 초기화
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      renderQA();
+      renderChecklist();
+      // 일부 브라우저에서 음성 목록 미리 로드
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+    });
+  </script>
+</body>
+</html>
